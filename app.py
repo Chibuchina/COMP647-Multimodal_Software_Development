@@ -14,7 +14,7 @@ def load_answer_vocab():
     csv_path = "results/option2_pathvqa_test_predictions.csv"
     if os.path.exists(csv_path):
         df = pd.read_csv(csv_path)
-        for col in ["true_answer", "ground_truth", "answer", "target", "label"]:
+        for col in ["gt_answer", "true_answer", "ground_truth", "answer", "target", "label"]:
             if col in df.columns:
                 unique_ans = sorted(df[col].dropna().astype(str).unique().tolist())
                 return {i: ans for i, ans in enumerate(unique_ans)}

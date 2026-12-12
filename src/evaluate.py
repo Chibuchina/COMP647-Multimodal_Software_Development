@@ -13,7 +13,7 @@ def _pick_col(df: pd.DataFrame, candidates: list[str], label: str) -> str:
 
 
 def _extract_correct_and_closed(df: pd.DataFrame):
-    gt_col = _pick_col(df, ["true_answer", "ground_truth", "answer", "target", "label"], "ground-truth")
+    gt_col = _pick_col(df, ["gt_answer", "true_answer", "ground_truth", "answer", "target", "label"], "ground-truth")
     gt_norm = df[gt_col].astype(str).str.strip().str.lower()
 
     if "correct" in {c.lower() for c in df.columns}:
@@ -28,7 +28,7 @@ def _extract_correct_and_closed(df: pd.DataFrame):
         corr = (pred_norm == gt_norm).to_numpy()
 
     if "question_type" in {c.lower() for c in df.columns}:
-        qtype_col = _pick_col(df, ["question_type"], "question_type")
+        qtype_col = _pick_col(df, ["answer_type", "question_type"], "question_type")
         is_closed = df[qtype_col].astype(str).str.strip().str.lower().isin(["closed", "yes/no", "binary"]).to_numpy()
     else:
         is_closed = gt_norm.isin(["yes", "no"]).to_numpy()
