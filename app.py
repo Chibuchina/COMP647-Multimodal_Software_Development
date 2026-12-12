@@ -14,8 +14,10 @@ def load_answer_vocab():
     csv_path = "results/option2_pathvqa_test_predictions.csv"
     if os.path.exists(csv_path):
         df = pd.read_csv(csv_path)
-        unique_ans = sorted(df["true_answer"].dropna().astype(str).unique().tolist())
-        return {i: ans for i, ans in enumerate(unique_ans)}
+        for col in ["true_answer", "ground_truth", "answer", "target", "label"]:
+            if col in df.columns:
+                unique_ans = sorted(df[col].dropna().astype(str).unique().tolist())
+                return {i: ans for i, ans in enumerate(unique_ans)}
     return {0: "yes", 1: "no", 2: "tissue", 3: "epithelial cells", 4: "adenocarcinoma"}
 
 

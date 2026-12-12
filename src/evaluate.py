@@ -4,6 +4,38 @@ import pandas as pd
 from scipy.stats import chi2
 
 
+def _pick_col(df: pd.DataFrame, candidates: list[str], label: str) -> str:
+    lower_map = {c.lower(): c for c in df.columns}
+    for cand in candidates:
+        if cand.lower() in lower_map:
+            return lower_map[cand.lower()]
+    raise KeyError(f"Could not find {label} column among {list(df.columns)}")
+
+
+def _extract_correct_and_closed(df: pd.DataFrame):
+    gt_col = _pick_col(df, ["true_answer", "ground_truth", "answer", "target", "label"], "ground-truth")
+    gt_norm = df[gt_col].astype(str).str.strip().str.lower()
+
+    if "correct" in {c.lower() for c in df.columns}:
+        corr_col = _pick_col(df, ["correct"], "correct")
+        corr = df[corr_col].astype(bool).to_numpy()
+    elif "is_correct" in {c.lower() for c in df.columns}:
+        corr_col = _pick_col(df, ["is_correct"], "is_correct")
+        corr = df[corr_col].astype(bool).to_numpy()
+    else:
+        pred_col = _pick_col(df, ["pred_answer", "predicted_answer", "prediction", "pred"], "prediction")
+        pred_norm = df[pred_col].astype(str).str.strip().str.lower()
+        corr = (pred_norm == gt_norm).to_numpy()
+
+    if "question_type" in {c.lower() for c in df.columns}:
+        qtype_col = _pick_col(df, ["question_type"], "question_type")
+        is_closed = df[qtype_col].astype(str).str.strip().str.lower().isin(["closed", "yes/no", "binary"]).to_numpy()
+    else:
+        is_closed = gt_norm.isin(["yes", "no"]).to_numpy()
+
+    return corr, is_closed
+
+
 def mcnemar_test(correct_a: np.ndarray, correct_b: np.ndarray):
     b = int(np.sum((correct_a == 1) & (correct_b == 0)))
     c = int(np.sum((correct_a == 0) & (correct_b == 1)))
@@ -28,9 +60,8 @@ def evaluate_csv_pair(csv_a: str, csv_b: str):
     df_a = pd.read_csv(csv_a)
     df_b = pd.read_csv(csv_b)
 
-    corr_a = (df_a["pred_answer"].astype(str).str.strip().str.lower() == df_a["true_answer"].astype(str).str.strip().str.lower()).to_numpy()
-    corr_b = (df_b["pred_answer"].astype(str).str.strip().str.lower() == df_b["true_answer"].astype(str).str.strip().str.lower()).to_numpy()
-    is_closed = df_a["true_answer"].astype(str).str.strip().str.lower().isin(["yes", "no"]).to_numpy()
+    corr_a, is_closed = _extract_correct_and_closed(df_a)
+    corr_b, _ = _extract_correct_and_closed(df_b)
 
     for name, mask in [
         ("Overall", np.ones_like(corr_a, dtype=bool)),

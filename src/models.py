@@ -3,7 +3,6 @@ import torch
 import torch.nn as nn
 import torchvision.models as tv_models
 from transformers import AutoModel
-import open_clip
 from peft import LoraConfig, get_peft_model
 
 
@@ -88,6 +87,8 @@ class PathVQAOption2Model(nn.Module):
         lora_alpha: int = 32,
     ):
         super().__init__()
+        import open_clip  # Lazy import so Option 1 & unit tests do not require open_clip_torch
+
         clip_model, _ = open_clip.create_model_from_pretrained(clip_model_name)
         self.vision_trunk = clip_model.visual.trunk
 
