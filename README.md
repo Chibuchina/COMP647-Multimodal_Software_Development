@@ -75,6 +75,21 @@ To reproduce training, evaluation, and attention visualization on PathVQA, open 
 
 ---
 
+
+### Modular Software Package, Interactive Demo & Testing
+
+```bash
+# 1. Run paired statistical evaluation (McNemar's test + 95% bootstrap CIs) on saved test CSVs
+python -m src.evaluate --csv_a results/option1_pathvqa_test_predictions.csv --csv_b results/option2_pathvqa_test_predictions.csv
+
+# 2. Launch the interactive Gradio Clinical VQA & Attention Heatmap web app
+python app.py
+
+# 3. Run the automated unit & smoke test suite
+pytest -v
+```
+---
+
 ## 6. Contributors
 
 * **Isaiah McNealy** (`isaiahmcnealy`)
